@@ -1,0 +1,238 @@
+/* ===================================
+   BillBoard Advertisement - Real Time Cost
+   =================================== */
+
+:root {
+    --billboard-bg: #050510;
+    --neon-red: #ff3e3e;
+    --neon-blue: #00f2fe;
+    --neon-gold: #fee140;
+    --accent-glow: rgba(255, 62, 62, 0.4);
+}
+
+body.billboard-page {
+    background: var(--billboard-bg);
+    color: white;
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Billboard Container */
+.billboard-container {
+    width: 90%;
+    max-width: 1200px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 3px solid rgba(255, 255, 255, 0.05);
+    border-radius: 40px;
+    padding: 60px;
+    position: relative;
+    box-shadow: 0 0 100px rgba(0, 0, 0, 0.5), inset 0 0 50px rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(20px);
+    text-align: center;
+}
+
+/* Live Badge */
+.live-badge {
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 0, 0, 0.1);
+    padding: 8px 20px;
+    border-radius: 100px;
+    border: 1px solid rgba(255, 0, 0, 0.3);
+}
+
+.live-dot {
+    width: 10px;
+    height: 10px;
+    background: var(--neon-red);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--neon-red);
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.5);
+        opacity: 0.5;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.live-badge span {
+    color: var(--neon-red);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* Header */
+.billboard-header h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    background: linear-gradient(to right, #fff, #a0a0b8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.billboard-header p {
+    color: var(--text-secondary);
+    font-size: 1.25rem;
+    margin-bottom: 40px;
+}
+
+/* Counter Section */
+.counter-section {
+    margin: 60px 0;
+}
+
+.counter-label {
+    font-size: 1rem;
+    color: var(--neon-red);
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+.main-counter {
+    font-size: 8rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: white;
+    text-shadow: 0 0 30px var(--accent-glow);
+    line-height: 1;
+    margin-bottom: 20px;
+}
+
+.counter-unit {
+    font-size: 1.5rem;
+    color: var(--text-secondary);
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    margin-top: 60px;
+}
+
+.stat-item {
+    background: rgba(255, 255, 255, 0.03);
+    padding: 30px;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: transform 0.3s ease;
+}
+
+.stat-item:hover {
+    transform: translateY(-10px);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.stat-val {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 5px;
+}
+
+.stat-lab {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Highlight Text */
+.highlight-yellow {
+    color: var(--neon-gold);
+}
+
+.highlight-blue {
+    color: var(--neon-blue);
+}
+
+.highlight-red {
+    color: var(--neon-red);
+}
+
+/* Footer Message */
+.billboard-footer {
+    margin-top: 60px;
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+}
+
+/* Background Effects */
+.glow-spot {
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    filter: blur(100px);
+    z-index: -1;
+    opacity: 0.2;
+}
+
+.spot-1 {
+    background: var(--neon-red);
+    top: -100px;
+    right: -100px;
+}
+
+.spot-2 {
+    background: var(--neon-blue);
+    bottom: -100px;
+    left: -100px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .main-counter {
+        font-size: 6rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .billboard-container {
+        padding: 40px 20px;
+        width: 95%;
+    }
+
+    .main-counter {
+        font-size: 4rem;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .billboard-header h1 {
+        font-size: 2rem;
+    }
+}

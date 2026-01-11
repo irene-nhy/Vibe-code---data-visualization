@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIVE: The Cost of Smoking in the Southeast</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/billboard.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+</head>
+
+<body class="billboard-page">
+    <div class="glow-spot spot-1"></div>
+    <div class="glow-spot spot-2"></div>
+
+    <div class="billboard-container">
+        <div class="live-badge">
+            <div class="live-dot"></div>
+            <span>Live Analysis</span>
+        </div>
+
+        <header class="billboard-header">
+            <h1>The Price of a Smoke</h1>
+            <p>Real-time financial impact for citizens in the <span class="highlight-blue">Southeast Region</span></p>
+        </header>
+
+        <section class="counter-section">
+            <div class="counter-label">Added Medical Cost This Year</div>
+            <div class="main-counter" id="costCounter">$0.00</div>
+            <div class="counter-unit">Per Average Smoker (vs Non-Smoker)</div>
+        </section>
+
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-val" id="annualDiff">$26,812.78</div>
+                <div class="stat-lab">Annual Premium</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-val" id="monthlyDiff">$2,234.39</div>
+                <div class="stat-lab">Monthly Drain</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-val highlight-red" id="surplusPct">+333%</div>
+                <div class="stat-lab">Cost Increase</div>
+            </div>
+        </div>
+
+        <footer class="billboard-footer">
+            <p>Based on analysis of <span class="highlight-yellow">1,338 medical profiles</span>.
+                Smoking in the Southeast costs <span class="highlight-red">4.3x more</span> than remaining smoke-free.
+            </p>
+            <div style="margin-top: 30px;">
+                <a href="index.html" class="btn-ad">Back to Full Dashboard</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Data constants for Southeast Region (Calculated from medical-charges.csv)
+        const ANNUAL_DIFF = 26812.78;
+        const DAILY_DIFF = ANNUAL_DIFF / 365.25;
+        const MS_DIFF = DAILY_DIFF / (24 * 60 * 60 * 1000);
+
+        function updateCounter() {
+            const now = new Date();
+            const startOfYear = new Date(now.getFullYear(), 0, 1);
+            const elapsedMs = now - startOfYear;
+
+            const currentCost = elapsedMs * MS_DIFF;
+
+            // Decimal animation logic
+            const counterElement = document.getElementById('costCounter');
+
+            // We use a simple interval for the visual tick, but calculate precisely
+            setInterval(() => {
+                const tickNow = new Date();
+                const tickElapsed = tickNow - startOfYear;
+                const tickCost = tickElapsed * MS_DIFF;
+
+                counterElement.textContent = '$' + tickCost.toLocaleString(undefined, {
+                    minimumFractionDigits: 5,
+                    maximumFractionDigits: 5
+                });
+            }, 50);
+        }
+
+        // Entrance Animations
+        window.addEventListener('load', () => {
+            updateCounter();
+
+            anime({
+                targets: '.billboard-container',
+                scale: [0.9, 1],
+                opacity: [0, 1],
+                duration: 1200,
+                easing: 'easeOutElastic(1, .8)'
+            });
+
+            anime({
+                targets: '.stat-item',
+                translateY: [20, 0],
+                opacity: [0, 1],
+                delay: anime.stagger(150, { start: 500 }),
+                duration: 800,
+                easing: 'easeOutQuad'
+            });
+
+            anime({
+                targets: '.main-counter',
+                scale: [0.95, 1],
+                duration: 2000,
+                direction: 'alternate',
+                loop: true,
+                easing: 'easeInOutQuad'
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Interactive Medical Charges Analytics Dashboard - Explore healthcare cost patterns with beautiful data visualizations">
+    <title>Medical Charges Analytics Dashboard</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- D3.js -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+    <!-- Anime.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                            <rect width="40" height="40" rx="10" fill="url(#gradient1)" />
+                            <path d="M20 10L25 15H22V25H18V15H15L20 10Z" fill="white" />
+                            <rect x="12" y="26" width="16" height="2" rx="1" fill="white" />
+                            <defs>
+                                <linearGradient id="gradient1" x1="0" y1="0" x2="40" y2="40">
+                                    <stop offset="0%" stop-color="#667eea" />
+                                    <stop offset="100%" stop-color="#764ba2" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Medical Charges Analytics</h1>
+                        <p class="subtitle">Interactive Healthcare Cost Insights</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-icon" id="refreshBtn" title="Refresh Data (Ctrl+R)">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M4 2v6h6M16 18v-6h-6M17.5 7.5a8 8 0 01-15 0M2.5 12.5a8 8 0 0115 0" />
+                        </svg>
+                    </button>
+                    <button class="btn-icon" id="printBtn" title="Print Dashboard">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                            <rect x="6" y="14" width="12" height="8"></rect>
+                        </svg>
+                    </button>
+                    <button class="btn-icon" id="exportBtn" title="Export CSV (Ctrl+E)">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M10 3v8m0 0l3-3m-3 3l-3-3m8 8v2H5v-2" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-main">
+        <div class="container">
+
+            <!-- Key Metrics Cards -->
+            <section class="metrics-section">
+                <div class="metric-card" data-metric="avgCharge">
+                    <div class="metric-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23"></line>
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                        </svg>
+                    </div>
+                    <div class="metric-content">
+                        <div class="metric-label">Average Charge</div>
+                        <div class="metric-value" id="avgChargeValue">$0</div>
+                        <div class="metric-change positive">
+                            <span class="change-indicator">●</span>
+                            <span id="avgChargeChange">Healthcare costs</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card" data-metric="totalPatients">
+                    <div class="metric-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </div>
+                    <div class="metric-content">
+                        <div class="metric-label">Total Patients</div>
+                        <div class="metric-value" id="totalPatientsValue">0</div>
+                        <div class="metric-change neutral">
+                            <span class="change-indicator">●</span>
+                            <span id="totalPatientsChange">In dataset</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card" data-metric="smokerPct">
+                    <div class="metric-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                            <path d="M18 8c0-3.3-2.7-6-6-6"></path>
+                            <path d="M12 2v4"></path>
+                            <path d="M7.5 8H3a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h4.5"></path>
+                            <path d="M18 16v-3a1 1 0 0 0-1-1h-1.5"></path>
+                            <path d="M22 16v-3a1 1 0 0 0-1-1h-1"></path>
+                        </svg>
+                    </div>
+                    <div class="metric-content">
+                        <div class="metric-label">Smoker Percentage</div>
+                        <div class="metric-value" id="smokerPctValue">0%</div>
+                        <div class="metric-change warning">
+                            <span class="change-indicator">●</span>
+                            <span id="smokerPctChange">Risk factor</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card" data-metric="avgAge">
+                    <div class="metric-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                    </div>
+                    <div class="metric-content">
+                        <div class="metric-label">Average Age</div>
+                        <div class="metric-value" id="avgAgeValue">0</div>
+                        <div class="metric-change neutral">
+                            <span class="change-indicator">●</span>
+                            <span id="avgAgeChange">Years old</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Billboard Ad Feature -->
+            <section class="billboard-ad-feature">
+                <div class="ad-banner">
+                    <div class="ad-content">
+                        <div class="ad-badge">Real-Time Insight</div>
+                        <h2>The $26,000 Smoking Tax</h2>
+                        <p>Living in the <strong>Southeast</strong>? Smoking could be costing you an additional $26,812
+                            per year in medical charges compared to non-smokers. Watch the cost rise in real-time.</p>
+                        <a href="billboard.html" class="btn-ad" target="_blank">Open Live Billboard</a>
+                    </div>
+                    <div class="ad-visual">
+                        <div class="mini-counter">$768.12</div>
+                        <div class="mini-label">Wasted in 2026</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Filters Section -->
+            <section class="filters-section">
+                <div class="filters-header">
+                    <h2>Filters & Controls</h2>
+                    <button class="btn-reset" id="resetFilters">Reset All</button>
+                </div>
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label for="regionFilter">Region</label>
+                        <select id="regionFilter" class="filter-select" multiple>
+                            <option value="all" selected>All Regions</option>
+                            <option value="southwest">Southwest</option>
+                            <option value="southeast">Southeast</option>
+                            <option value="northwest">Northwest</option>
+                            <option value="northeast">Northeast</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="smokerFilter">Smoker Status</label>
+                        <select id="smokerFilter" class="filter-select">
+                            <option value="all" selected>All</option>
+                            <option value="yes">Smokers</option>
+                            <option value="no">Non-Smokers</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="genderFilter">Gender</label>
+                        <select id="genderFilter" class="filter-select">
+                            <option value="all" selected>All</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Age Range: <span id="ageRangeLabel">18 - 64</span></label>
+                        <div class="range-slider">
+                            <input type="range" id="ageMin" min="18" max="64" value="18" class="slider">
+                            <input type="range" id="ageMax" min="18" max="64" value="64" class="slider">
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label>BMI Range: <span id="bmiRangeLabel">15 - 54</span></label>
+                        <div class="range-slider">
+                            <input type="range" id="bmiMin" min="15" max="54" value="15" step="0.1" class="slider">
+                            <input type="range" id="bmiMax" min="15" max="54" value="54" step="0.1" class="slider">
+                        </div>
+                    </div>
+                </div>
+                <div class="active-filters" id="activeFilters"></div>
+            </section>
+
+            <!-- Charts Grid -->
+            <section class="charts-section">
+
+                <!-- Row 1: Scatter Plot & Bar Chart -->
+                <div class="chart-row">
+                    <div class="chart-container" id="scatterPlotContainer">
+                        <div class="chart-header">
+                            <div class="header-left">
+                                <h3>Age vs Medical Charges</h3>
+                                <p class="chart-description">Correlation analysis colored by smoking status</p>
+                            </div>
+                            <button class="btn-chart-export"
+                                onclick="downloadChartAsPNG(document.getElementById('scatterPlot'), 'age-vs-charges.png')"
+                                title="Export as PNG">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="chart-body">
+                            <svg id="scatterPlot"></svg>
+                        </div>
+                    </div>
+
+                    <div class="chart-container" id="barChartContainer">
+                        <div class="chart-header">
+                            <div class="header-left">
+                                <h3>Average Charges by Region</h3>
+                                <p class="chart-description">Geographic cost comparison</p>
+                            </div>
+                            <button class="btn-chart-export"
+                                onclick="downloadChartAsPNG(document.getElementById('barChart'), 'charges-by-region.png')"
+                                title="Export as PNG">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="chart-body">
+                            <svg id="barChart"></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: Histogram & Box Plot -->
+                <div class="chart-row">
+                    <div class="chart-container" id="histogramContainer">
+                        <div class="chart-header">
+                            <div class="header-left">
+                                <h3>BMI Distribution</h3>
+                                <p class="chart-description">Patient body mass index frequency</p>
+                            </div>
+                            <button class="btn-chart-export"
+                                onclick="downloadChartAsPNG(document.getElementById('histogram'), 'bmi-distribution.png')"
+                                title="Export as PNG">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="chart-body">
+                            <svg id="histogram"></svg>
+                        </div>
+                    </div>
+
+                    <div class="chart-container" id="boxPlotContainer">
+                        <div class="chart-header">
+                            <div class="header-left">
+                                <h3>Charges by Smoker Status</h3>
+                                <p class="chart-description">Distribution comparison with quartiles</p>
+                            </div>
+                            <button class="btn-chart-export"
+                                onclick="downloadChartAsPNG(document.getElementById('boxPlot'), 'charges-by-smoker.png')"
+                                title="Export as PNG">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="chart-body">
+                            <svg id="boxPlot"></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 3: Heatmap (Full Width) -->
+                <div class="chart-row">
+                    <div class="chart-container chart-full" id="heatmapContainer">
+                        <div class="chart-header">
+                            <div class="header-left">
+                                <h3>Age Groups vs BMI Categories Heatmap</h3>
+                                <p class="chart-description">Average charges across demographic segments</p>
+                            </div>
+                            <button class="btn-chart-export"
+                                onclick="downloadChartAsPNG(document.getElementById('heatmap'), 'age-bmi-heatmap.png')"
+                                title="Export as PNG">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="chart-body">
+                            <svg id="heatmap"></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 4: Donut Chart & Grouped Bar Chart -->
+                <div class="chart-row">
+                    <div class="chart-container" id="donutChartContainer">
+                        <div class="chart-header">
+                            <div class="header-left">
+                                <h3>Gender Distribution</h3>
+                                <p class="chart-description">Patient demographics breakdown</p>
+                            </div>
+                            <button class="btn-chart-export"
+                                onclick="downloadChartAsPNG(document.getElementById('donutChart'), 'gender-distribution.png')"
+                                title="Export as PNG">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="chart-body">
+                            <svg id="donutChart"></svg>
+                        </div>
+                    </div>
+
+                    <div class="chart-container" id="groupedBarContainer">
+                        <div class="chart-header">
+                            <div class="header-left">
+                                <h3>Children Count vs Charges</h3>
+                                <p class="chart-description">Family size impact analysis</p>
+                            </div>
+                            <button class="btn-chart-export"
+                                onclick="downloadChartAsPNG(document.getElementById('groupedBar'), 'children-vs-charges.png')"
+                                title="Export as PNG">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="chart-body">
+                            <svg id="groupedBar"></svg>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Tooltip -->
+    <div id="tooltip" class="tooltip"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loader">
+            <div class="loader-spinner"></div>
+            <p>Loading Healthcare Data...</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/medicalData.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/dataLoader.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/filters.js"></script>
+    <script src="js/charts/scatterPlot.js"></script>
+    <script src="js/charts/barChart.js"></script>
+    <script src="js/charts/histogram.js"></script>
+    <script src="js/charts/boxPlot.js"></script>
+    <script src="js/charts/heatmap.js"></script>
+    <script src="js/charts/donutChart.js"></script>
+    <script src="js/charts/groupedBar.js"></script>
+    <script src="js/billboardCounter.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>
